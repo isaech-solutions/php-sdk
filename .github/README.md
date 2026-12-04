@@ -55,10 +55,17 @@ The SMS service provides flexible options for sending individual or mass text me
 
 ### 1. Send Single or Bulk SMS
 
-Pass either a single mobile number or an array of recipient phone numbers. Numbers should be formatted in standard E.164 format (including international country codes).
+Pass either a single mobile number string or an array of recipient phone numbers. Numbers should be formatted in standard E.164 format (including international country codes).
 
 ```php
 use IsaechSolutions\Sdk\Facades\Sms;
+
+// Send to a single recipient
+$result = Sms::sendBulk(
+    recipients: '+263770000000',
+    message: 'Dear Customer, your invoice #1042 is ready for download.',
+    senderId: 'ISAECH'
+);
 
 // Send to multiple recipients
 $result = Sms::sendBulk(
@@ -84,7 +91,59 @@ $result = Sms::sendBulk(
 
 ---
 
-### 2. Custom Sender ID
+### 2. Send Different Messages to Different Recipients
+
+`sendBulk()` also supports sending personalized messages per recipient in a single API call to `POST sms/messages/bulk` (`senderId` is required).
+
+#### Option A: Associative Map (`phone => message`)
+```php
+use IsaechSolutions\Sdk\Facades\Sms;
+
+$result = Sms::sendBulk(
+    recipients: [
+        '+263770000000' => 'Hi Alice, your invoice #1042 is ready.',
+        '+263710000000' => 'Hi Bob, your invoice #1043 is ready.',
+    ],
+    senderId: 'ISAECH'
+);
+```
+
+#### Option B: Structured Payloads (`phone` & `message`)
+```php
+$result = Sms::sendBulk(
+    recipients: [
+        ['phone' => '+263770000000', 'message' => 'Hi Alice, your OTP is 1234.'],
+        ['phone' => '+263710000000', 'message' => 'Hi Bob, your OTP is 5678.'],
+    ],
+    senderId: 'ISAECH'
+);
+```
+
+#### Option C: Template Placeholders
+```php
+$result = Sms::sendBulk(
+    recipients: [
+        '+263770000000' => ['name' => 'Alice', 'code' => '1234'],
+        '+263710000000' => ['name' => 'Bob', 'code' => '5678'],
+    ],
+    message: 'Hi {name}, your verification code is {code}.',
+    senderId: 'ISAECH'
+);
+
+/**
+ * Sample Response:
+ * [
+ *     'status' => 'sent',
+ *     'cost' => 0.07,
+ *     'balance' => 0.93,
+ *     'message' => 'Batch of 2 messages sent successfully!',
+ * ]
+ */
+```
+
+---
+
+### 3. Custom Sender ID
 
 Use custom alphanumeric Sender IDs so your company brand appears as the sender name rather than a raw phone number:
 
@@ -99,7 +158,7 @@ $response = Sms::sendBulk(
 
 ---
 
-### 3. Fetch Transmission History & Logs
+### 4. Fetch Transmission History & Logs
 
 Retrieve paginated history records of sent SMS messages. This is useful for populating internal analytics dashboards, logs, or user interface audit trails.
 
