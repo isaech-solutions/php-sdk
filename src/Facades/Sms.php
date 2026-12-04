@@ -5,7 +5,7 @@ namespace IsaechSolutions\Sdk\Facades;
 use IsaechSolutions\Sdk\Client;
 
 /**
- * @method static array sendBulk(array $recipients, string $message, string $senderId = '')
+ * @method static array sendBulk(array|string $recipients, ?string $message = null, string $senderId = '')
  * @method static array getDeliveryReport(string $messageId)
  * @method static array getHistory(int $page = 1, int $limit = 50)
  *
